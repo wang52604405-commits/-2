@@ -58,11 +58,11 @@
 
 第一次使用：
 
-1. 运行 `登录GitHub.bat`。
+1. 运行 `登录GitHub.bat`，也可以运行英文别名 `LoginGitHub.bat`。
 2. 在浏览器里登录你的 GitHub 账号并授权。
-3. 运行 `备份到GitHub.bat`。
+3. 运行 `备份到GitHub.bat`，也可以运行英文别名 `BackupToGitHub.bat`。
 
-以后每次要备份，只运行 `备份到GitHub.bat`。它会提交本地源码改动，并推送到 GitHub 私有仓库。临时目录、执行结果、项目工作区和备份 zip 不会进入 Git。
+以后每次要备份，只运行 `备份到GitHub.bat` 或 `BackupToGitHub.bat`。它会提交本地源码改动，并推送到 GitHub 私有仓库。临时目录、执行结果、项目工作区和备份 zip 不会进入 Git。
 
 ## 交付规则
 

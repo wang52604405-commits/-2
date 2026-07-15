@@ -30,7 +30,7 @@ $gh = Find-Gh
 & $gh auth status | Out-Null
 if ($LASTEXITCODE -ne 0) {
   Write-Host "GitHub is not logged in." -ForegroundColor Yellow
-  Write-Host "Run 登录GitHub.bat first, finish browser authorization, then run this backup again."
+  Write-Host "Run LoginGitHub.bat first, finish browser authorization, then run this backup again."
   exit 1
 }
 

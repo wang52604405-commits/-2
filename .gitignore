@@ -1,0 +1,13 @@
+agent-packages/codex-agent-task*.json
+agent-results/*
+!agent-results/.gitkeep
+project-workspaces/*
+!project-workspaces/.gitkeep
+workspace-backups/*
+!workspace-backups/.gitkeep
+temp/*
+!temp/.gitkeep
+*.zip
+*.log
+.DS_Store
+Thumbs.db

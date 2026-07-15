@@ -1,0 +1,1176 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI 软件公司工作台</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f7f2;
+      --panel: #ffffff;
+      --ink: #1c2520;
+      --muted: #66736b;
+      --line: #dfe6dd;
+      --green: #166c4d;
+      --green-2: #e3f3ea;
+      --blue: #245b89;
+      --blue-2: #e6eef8;
+      --amber: #9a5a00;
+      --amber-2: #fff2d8;
+      --red: #a2362c;
+      --red-2: #fae4e0;
+      --shadow: 0 16px 35px rgba(31, 45, 38, .08);
+      --radius: 8px;
+      font-family: "Microsoft YaHei", "Segoe UI", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      min-width: 320px;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+    }
+
+    button {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--ink);
+      border-radius: 6px;
+      min-height: 38px;
+      padding: 8px 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      white-space: nowrap;
+    }
+
+    button:hover { border-color: #b9c7be; background: #fbfcfa; }
+    button.primary { background: var(--green); color: white; border-color: var(--green); }
+    button.primary:hover { background: #11543d; }
+    button.danger { color: var(--red); border-color: #e4b6ae; background: #fffafa; }
+    button.ghost { background: transparent; }
+    button.icon { width: 38px; padding: 0; }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 9px 10px;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    textarea { min-height: 86px; resize: vertical; }
+    label { display: grid; gap: 6px; color: var(--muted); font-size: 13px; }
+
+    .app-shell {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 290px 1fr;
+    }
+
+    .sidebar {
+      border-right: 1px solid var(--line);
+      background: #eef3ef;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: auto;
+    }
+
+    .brand {
+      display: grid;
+      gap: 5px;
+      padding: 6px 2px 10px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 22px;
+      line-height: 1.2;
+      letter-spacing: 0;
+    }
+
+    .brand p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .project-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .project-tab {
+      text-align: left;
+      justify-content: flex-start;
+      white-space: normal;
+      min-height: 48px;
+      padding: 10px;
+      background: transparent;
+    }
+
+    .project-tab.active {
+      background: var(--panel);
+      border-color: #b9c7be;
+      box-shadow: 0 8px 20px rgba(31, 45, 38, .07);
+    }
+
+    .project-tab span {
+      display: block;
+      width: 100%;
+      overflow-wrap: anywhere;
+    }
+
+    .role-card {
+      width: 100%;
+      justify-content: flex-start;
+      text-align: left;
+      white-space: normal;
+      min-height: 76px;
+    }
+
+    .role-card span {
+      display: block;
+      width: 100%;
+      overflow-wrap: anywhere;
+    }
+
+    .side-actions, .toolbar, .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .main {
+      padding: 22px;
+      display: grid;
+      gap: 18px;
+      align-content: start;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .topbar h2 {
+      margin: 0;
+      font-size: 26px;
+      letter-spacing: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .topbar p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 14px;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+      min-width: 0;
+    }
+
+    .span-12 { grid-column: span 12; }
+    .span-8 { grid-column: span 8; }
+    .span-6 { grid-column: span 6; }
+    .span-4 { grid-column: span 4; }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .panel h3 {
+      margin: 0;
+      font-size: 16px;
+      letter-spacing: 0;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .metric {
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 12px;
+      background: #fbfcfa;
+      min-height: 86px;
+      display: grid;
+      align-content: center;
+      gap: 7px;
+    }
+
+    .metric b {
+      font-size: 24px;
+      line-height: 1;
+    }
+
+    .metric span {
+      color: var(--muted);
+      font-size: 13px;
+      overflow-wrap: anywhere;
+    }
+
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(92px, 1fr));
+      gap: 8px;
+      overflow: auto;
+      padding-bottom: 4px;
+    }
+
+    .stage {
+      border: 1px solid var(--line);
+      background: #fbfcfa;
+      border-radius: 7px;
+      padding: 10px;
+      min-height: 78px;
+      display: grid;
+      gap: 6px;
+      align-content: start;
+    }
+
+    .stage.active {
+      border-color: #83b397;
+      background: var(--green-2);
+    }
+
+    .stage strong { font-size: 14px; }
+    .stage small { color: var(--muted); line-height: 1.4; }
+
+    .status-pill {
+      display: inline-flex;
+      width: fit-content;
+      align-items: center;
+      border-radius: 999px;
+      padding: 4px 8px;
+      font-size: 12px;
+      border: 1px solid var(--line);
+      background: #fbfcfa;
+      color: var(--muted);
+    }
+
+    .status-pill.good { color: var(--green); background: var(--green-2); border-color: #b9dcc7; }
+    .status-pill.warn { color: var(--amber); background: var(--amber-2); border-color: #f2d095; }
+    .status-pill.bad { color: var(--red); background: var(--red-2); border-color: #efb9b1; }
+    .status-pill.info { color: var(--blue); background: var(--blue-2); border-color: #b7cce3; }
+
+    .list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .item {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 7px;
+      padding: 12px;
+      display: grid;
+      gap: 9px;
+    }
+
+    .item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .item-title {
+      display: grid;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .item-title strong { overflow-wrap: anywhere; }
+    .meta {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .form-grid .wide { grid-column: 1 / -1; }
+
+    .report-box {
+      min-height: 380px;
+      font-family: Consolas, "Microsoft YaHei", monospace;
+      line-height: 1.6;
+      white-space: pre-wrap;
+    }
+
+    .empty {
+      color: var(--muted);
+      border: 1px dashed #cbd6cf;
+      border-radius: 7px;
+      padding: 18px;
+      text-align: center;
+      background: #fbfcfa;
+    }
+
+    .hidden { display: none !important; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      border: 0;
+    }
+
+    .icon-shape {
+      width: 16px;
+      height: 16px;
+      display: inline-block;
+      flex: 0 0 16px;
+    }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      background: #15231c;
+      color: white;
+      border-radius: 7px;
+      padding: 11px 14px;
+      box-shadow: var(--shadow);
+      max-width: min(420px, calc(100vw - 36px));
+      z-index: 10;
+    }
+
+    @media (max-width: 1050px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar {
+        position: static;
+        height: auto;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .project-list { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+      .span-8, .span-6, .span-4 { grid-column: span 12; }
+      .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 640px) {
+      .main { padding: 12px; }
+      .topbar { display: grid; padding: 14px; }
+      .topbar h2 { font-size: 22px; }
+      .panel { padding: 13px; }
+      .metric-grid { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+      button { width: 100%; }
+      button.icon { width: 38px; }
+      .toolbar button, .button-row button, .side-actions button { width: auto; flex: 1 1 auto; }
+      .item-head { display: grid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <h1>AI 软件公司工作台</h1>
+        <p>本地项目管理，可打包带走；真实执行依赖本机 Codex、账号和网络。</p>
+      </div>
+
+      <div class="side-actions">
+        <button class="primary" id="newProjectBtn" title="新建项目">
+          <span class="icon-shape" aria-hidden="true">+</span>新建项目
+        </button>
+        <button id="exportBtn" title="导出所有数据">
+          <span class="icon-shape" aria-hidden="true">↓</span>导出
+        </button>
+        <button id="importBtn" title="导入数据">
+          <span class="icon-shape" aria-hidden="true">↑</span>导入
+        </button>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h3>真实执行器</h3>
+        </div>
+        <div class="list">
+          <div class="item">
+            <strong>当前模式：Codex CLI</strong>
+            <span class="meta">网页负责留痕；正常由 Codex 副经理代办执行。老板自己本地运行时，再使用“运行真实Agent.bat”备用入口。</span>
+          </div>
+          <button id="agentPackageBtn" title="生成给真实 Codex agent 使用的任务包">
+            <span class="icon-shape" aria-hidden="true">◇</span>生成任务包
+          </button>
+          <button id="copyCommandBtn" title="复制真实 agent 执行命令">
+            <span class="icon-shape" aria-hidden="true">#</span>复制命令
+          </button>
+        </div>
+      </div>
+
+      <input class="hidden" id="importFile" type="file" accept="application/json,.json" />
+
+      <section>
+        <div class="panel-head">
+          <h3>项目列表</h3>
+          <span class="status-pill info" id="projectCount">0 个</span>
+        </div>
+        <div class="project-list" id="projectList"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h3>公司岗位</h3>
+        </div>
+        <p class="meta">点岗位卡，可以直接给这个岗位派任务。</p>
+        <div class="list" id="roleList"></div>
+      </section>
+    </aside>
+
+    <main class="main">
+      <section class="topbar">
+        <div>
+          <h2 id="projectTitle">项目</h2>
+          <p id="projectSummary">选择或新建项目开始管理。</p>
+          <p class="meta">可点击：左侧项目、公司岗位、流程阶段、各类按钮。普通文字和统计卡只负责展示。</p>
+        </div>
+        <div class="toolbar">
+          <button id="saveProjectBtn" title="保存项目信息">
+            <span class="icon-shape" aria-hidden="true">✓</span>保存
+          </button>
+          <button class="danger" id="deleteProjectBtn" title="删除当前项目">
+            <span class="icon-shape" aria-hidden="true">×</span>删除
+          </button>
+        </div>
+      </section>
+
+      <section class="grid">
+        <div class="panel span-12">
+          <div class="panel-head">
+            <h3>公司流程</h3>
+            <span id="deliveryStatus" class="status-pill warn">待审核</span>
+          </div>
+          <div class="flow" id="stageFlow"></div>
+        </div>
+
+        <div class="panel span-12">
+          <div class="metric-grid">
+            <div class="metric"><span>待办任务</span><b id="todoCount">0</b></div>
+            <div class="metric"><span>已完成任务</span><b id="doneCount">0</b></div>
+            <div class="metric"><span>未关闭风险</span><b id="riskCount">0</b></div>
+            <div class="metric"><span>审核结论</span><b id="reviewState">待审</b></div>
+          </div>
+        </div>
+
+        <div class="panel span-8">
+          <div class="panel-head">
+            <h3>项目信息</h3>
+          </div>
+          <div class="form-grid">
+            <label>软件名称
+              <input id="nameInput" />
+            </label>
+            <label>当前阶段
+              <select id="stageInput"></select>
+            </label>
+            <label>负责人
+              <select id="ownerInput"></select>
+            </label>
+            <label>目标用户
+              <input id="audienceInput" />
+            </label>
+            <label class="wide">代码工作目录
+              <input id="workspacePathInput" placeholder="例如：D:\Desktop\工程管理\我的软件项目" />
+            </label>
+            <label class="wide">项目目标
+              <textarea id="goalInput"></textarea>
+            </label>
+            <label class="wide">成功标准
+              <textarea id="successInput"></textarea>
+            </label>
+          </div>
+        </div>
+
+        <div class="panel span-4">
+          <div class="panel-head">
+            <h3>快速结论</h3>
+          </div>
+          <div class="list">
+            <div class="item">
+              <strong>是否允许交付</strong>
+              <span class="meta" id="deliveryReason">等待项目数据。</span>
+            </div>
+            <div class="item">
+              <strong>下一步动作</strong>
+              <span class="meta" id="nextAction">补充需求并分派任务。</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel span-6">
+          <div class="panel-head">
+            <h3>任务看板</h3>
+            <button id="addTaskBtn" title="新建任务">
+              <span class="icon-shape" aria-hidden="true">+</span>新建任务
+            </button>
+          </div>
+          <div class="list" id="taskList"></div>
+        </div>
+
+        <div class="panel span-6">
+          <div class="panel-head">
+            <h3>风险与审核</h3>
+            <div class="button-row">
+              <button id="addRiskBtn" title="添加风险">
+                <span class="icon-shape" aria-hidden="true">!</span>风险
+              </button>
+              <button id="addReviewBtn" title="添加审核意见">
+                <span class="icon-shape" aria-hidden="true">?</span>审核
+              </button>
+            </div>
+          </div>
+          <div class="list" id="riskReviewList"></div>
+        </div>
+
+        <div class="panel span-12">
+          <div class="panel-head">
+            <h3>生成报告</h3>
+            <div class="toolbar">
+              <button data-report="charter">立项单</button>
+              <button data-report="requirements">需求清单</button>
+              <button data-report="tests">测试清单</button>
+              <button data-report="review">审核报告</button>
+              <button data-report="delivery" class="primary">交付报告</button>
+              <button id="downloadReportBtn">保存报告</button>
+            </div>
+          </div>
+          <textarea id="reportOutput" class="report-box" readonly></textarea>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const STORAGE_KEY = "aiSoftwareCompanyWorkbench.v1";
+    const stages = ["立项", "需求", "设计", "开发", "测试", "审核", "发布", "复盘"];
+    const roles = [
+      { name: "副经理", desc: "拆目标、排计划、协调 agent、交付汇总" },
+      { name: "产品 agent", desc: "需求、用户故事、功能范围" },
+      { name: "架构 agent", desc: "技术方案、数据结构、接口边界" },
+      { name: "开发 agent", desc: "实现功能、修复问题、提交代码" },
+      { name: "测试 agent", desc: "测试用例、回归验证、问题记录" },
+      { name: "审核 agent", desc: "独立挑错、安全检查、上线建议" },
+      { name: "发布 agent", desc: "打包、版本记录、备份和回滚" }
+    ];
+
+    const $ = (id) => document.getElementById(id);
+    const today = () => new Date().toLocaleDateString("zh-CN");
+    const uid = () => "id-" + Math.random().toString(16).slice(2) + "-" + Date.now().toString(16);
+
+    let state = loadState();
+    let activeProjectId = state.activeProjectId || state.projects[0].id;
+    let lastReportName = "交付报告";
+    let currentReportType = "delivery";
+
+    function defaultState() {
+      const sampleId = uid();
+      return {
+        activeProjectId: sampleId,
+        projects: [{
+          id: sampleId,
+          name: "第一个软件项目",
+          stage: "立项",
+          owner: "副经理",
+          workspacePath: "",
+          audience: "老板、项目负责人、审核人员",
+          goal: "做一个能本地管理流程、联网调用 Codex agent 的小型工作台。",
+          success: "能新建项目、分配 agent、记录任务和审核、导出数据、生成交付报告。",
+          tasks: [
+            { id: uid(), title: "写清楚第一个版本要解决的问题", role: "产品 agent", stage: "需求", status: "待办", note: "老板能看懂，不需要懂代码。" },
+            { id: uid(), title: "设计本地数据结构和任务包交接方式", role: "架构 agent", stage: "设计", status: "完成", note: "使用浏览器本地存储、JSON 导入导出和 Codex 任务包。" },
+            { id: uid(), title: "检查是否可以进入交付", role: "审核 agent", stage: "审核", status: "待办", note: "没有严重风险且审核通过后再交付。" }
+          ],
+          risks: [
+            { id: uid(), title: "第一版没有多人协作", level: "一般", status: "未关闭", owner: "副经理", mitigation: "先满足单机可用，第二版再接 GitHub 和多 agent。" }
+          ],
+          reviews: [
+            { id: uid(), title: "初始审核", reviewer: "审核 agent", result: "待整改", detail: "需要补充真实项目后再给上线建议。", date: today() }
+          ]
+        }]
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+      const parsed = JSON.parse(raw);
+      if (!parsed.projects || !Array.isArray(parsed.projects) || parsed.projects.length === 0) return defaultState();
+        return normalizeState(parsed);
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function normalizeState(input) {
+      input.projects = input.projects.map((project) => ({
+        id: project.id || uid(),
+        name: project.name || "未命名项目",
+        stage: stages.includes(project.stage) ? project.stage : "立项",
+        owner: project.owner || "副经理",
+        workspacePath: project.workspacePath || "",
+        audience: project.audience || "",
+        goal: project.goal || "",
+        success: project.success || "",
+        tasks: Array.isArray(project.tasks) ? project.tasks : [],
+        risks: Array.isArray(project.risks) ? project.risks : [],
+        reviews: Array.isArray(project.reviews) ? project.reviews : []
+      }));
+      input.activeProjectId = input.projects.some((project) => project.id === input.activeProjectId)
+        ? input.activeProjectId
+        : input.projects[0].id;
+      return input;
+    }
+
+    function saveState() {
+      state.activeProjectId = activeProjectId;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state, null, 2));
+    }
+
+    function activeProject() {
+      return state.projects.find((p) => p.id === activeProjectId) || state.projects[0];
+    }
+
+    function escapeText(value) {
+      return String(value ?? "").replace(/[&<>"']/g, (ch) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+      }[ch]));
+    }
+
+    function fillSelect(select, values, selected) {
+      select.innerHTML = values.map((value) => `<option value="${escapeText(value)}">${escapeText(value)}</option>`).join("");
+      select.value = selected;
+    }
+
+    function render() {
+      const project = activeProject();
+      if (!project) return;
+      renderProjects(project);
+      renderRoles();
+      renderProjectForm(project);
+      renderFlow(project);
+      renderMetrics(project);
+      renderTasks(project);
+      renderRisksAndReviews(project);
+      renderReport(currentReportType);
+      saveState();
+    }
+
+    function renderProjects(project) {
+      $("projectCount").textContent = `${state.projects.length} 个`;
+      $("projectList").innerHTML = state.projects.map((p) => `
+        <button class="project-tab ${p.id === project.id ? "active" : ""}" data-project-id="${p.id}">
+          <span><strong>${escapeText(p.name)}</strong><br><small>${escapeText(p.stage)} · ${escapeText(p.owner)}</small></span>
+        </button>
+      `).join("");
+      document.querySelectorAll("[data-project-id]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeProjectId = btn.dataset.projectId;
+          render();
+        });
+      });
+    }
+
+    function renderRoles() {
+      $("roleList").innerHTML = roles.map((role) => `
+        <button class="item role-card" data-role-name="${escapeText(role.name)}" title="给${escapeText(role.name)}新建任务">
+          <span><strong>${escapeText(role.name)}</strong><br><small class="meta">${escapeText(role.desc)}</small></span>
+        </button>
+      `).join("");
+      document.querySelectorAll("[data-role-name]").forEach((btn) => {
+        btn.addEventListener("click", () => addTask(btn.dataset.roleName));
+      });
+    }
+
+    function renderProjectForm(project) {
+      $("projectTitle").textContent = project.name;
+      $("projectSummary").textContent = `${project.audience || "未填写目标用户"} · ${project.goal || "未填写项目目标"}`;
+      $("nameInput").value = project.name || "";
+      fillSelect($("stageInput"), stages, project.stage);
+      fillSelect($("ownerInput"), roles.map((role) => role.name), project.owner);
+      $("workspacePathInput").value = project.workspacePath || "";
+      $("audienceInput").value = project.audience || "";
+      $("goalInput").value = project.goal || "";
+      $("successInput").value = project.success || "";
+    }
+
+    function renderFlow(project) {
+      const activeIndex = stages.indexOf(project.stage);
+      $("stageFlow").innerHTML = stages.map((stage, index) => `
+        <button class="stage ${stage === project.stage ? "active" : ""}" data-stage="${stage}">
+          <strong>${index + 1}. ${stage}</strong>
+          <small>${index < activeIndex ? "已走过" : index === activeIndex ? "当前阶段" : "后续阶段"}</small>
+        </button>
+      `).join("");
+      document.querySelectorAll("[data-stage]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          project.stage = btn.dataset.stage;
+          render();
+          toast(`当前阶段已切换为：${project.stage}`);
+        });
+      });
+    }
+
+    function deliveryCheck(project) {
+      const openSevereRisk = project.risks.some((risk) => risk.status !== "已关闭" && ["严重", "重要"].includes(risk.level));
+      const latestReview = project.reviews[project.reviews.length - 1];
+      const approved = latestReview && latestReview.result === "通过";
+      const tasksDone = project.tasks.length > 0 && project.tasks.every((task) => task.status === "完成");
+      if (openSevereRisk) return { ok: false, label: "禁止交付", reason: "存在未关闭的严重或重要风险。", next: "先关闭高等级风险，再申请审核。", tone: "bad" };
+      if (!approved) return { ok: false, label: "待审核", reason: "最新审核结论不是通过。", next: "让审核 agent 复查并给出最新结论。", tone: "warn" };
+      if (!tasksDone) return { ok: false, label: "可预备", reason: "审核已通过，但还有任务未完成。", next: "完成剩余任务后再发布。", tone: "warn" };
+      return { ok: true, label: "允许交付", reason: "任务完成、审核通过、没有高等级未关闭风险。", next: "生成交付报告并进入发布。", tone: "good" };
+    }
+
+    function renderMetrics(project) {
+      const todo = project.tasks.filter((task) => task.status !== "完成").length;
+      const done = project.tasks.filter((task) => task.status === "完成").length;
+      const openRisks = project.risks.filter((risk) => risk.status !== "已关闭").length;
+      const latestReview = project.reviews[project.reviews.length - 1];
+      const delivery = deliveryCheck(project);
+
+      $("todoCount").textContent = todo;
+      $("doneCount").textContent = done;
+      $("riskCount").textContent = openRisks;
+      $("reviewState").textContent = latestReview ? latestReview.result : "待审";
+      $("deliveryStatus").textContent = delivery.label;
+      $("deliveryStatus").className = `status-pill ${delivery.tone}`;
+      $("deliveryReason").textContent = delivery.reason;
+      $("nextAction").textContent = delivery.next;
+    }
+
+    function renderTasks(project) {
+      if (!project.tasks.length) {
+        $("taskList").innerHTML = `<div class="empty">还没有任务。先新建一个任务，把活派给 agent。</div>`;
+        return;
+      }
+      $("taskList").innerHTML = project.tasks.map((task) => `
+        <article class="item">
+          <div class="item-head">
+            <div class="item-title">
+              <strong>${escapeText(task.title)}</strong>
+              <span class="meta">${escapeText(task.stage)} · ${escapeText(task.role)} · ${escapeText(task.note || "无备注")}</span>
+            </div>
+            <span class="status-pill ${task.status === "完成" ? "good" : "warn"}">${escapeText(task.status)}</span>
+          </div>
+          <div class="button-row">
+            <button data-complete-task="${task.id}">${task.status === "完成" ? "改为待办" : "标记完成"}</button>
+            <button data-assign-task="${task.id}">指派角色</button>
+            <button class="danger" data-delete-task="${task.id}">删除</button>
+          </div>
+        </article>
+      `).join("");
+      bindTaskButtons(project);
+    }
+
+    function bindTaskButtons(project) {
+      document.querySelectorAll("[data-complete-task]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const task = project.tasks.find((item) => item.id === btn.dataset.completeTask);
+          task.status = task.status === "完成" ? "待办" : "完成";
+          render();
+        });
+      });
+      document.querySelectorAll("[data-assign-task]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const task = project.tasks.find((item) => item.id === btn.dataset.assignTask);
+          const role = prompt("指派给哪个角色？\n" + roles.map((item) => item.name).join("、"), task.role);
+          if (role) {
+            task.role = role.trim();
+            render();
+          }
+        });
+      });
+      document.querySelectorAll("[data-delete-task]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          project.tasks = project.tasks.filter((task) => task.id !== btn.dataset.deleteTask);
+          render();
+        });
+      });
+    }
+
+    function renderRisksAndReviews(project) {
+      const riskItems = project.risks.map((risk) => `
+        <article class="item">
+          <div class="item-head">
+            <div class="item-title">
+              <strong>风险：${escapeText(risk.title)}</strong>
+              <span class="meta">${escapeText(risk.level)} · ${escapeText(risk.owner)} · ${escapeText(risk.mitigation || "无处理方案")}</span>
+            </div>
+            <span class="status-pill ${risk.status === "已关闭" ? "good" : risk.level === "严重" ? "bad" : "warn"}">${escapeText(risk.status)}</span>
+          </div>
+          <div class="button-row">
+            <button data-close-risk="${risk.id}">${risk.status === "已关闭" ? "重新打开" : "关闭风险"}</button>
+            <button class="danger" data-delete-risk="${risk.id}">删除</button>
+          </div>
+        </article>
+      `).join("");
+      const reviewItems = project.reviews.map((review) => `
+        <article class="item">
+          <div class="item-head">
+            <div class="item-title">
+              <strong>审核：${escapeText(review.title)}</strong>
+              <span class="meta">${escapeText(review.reviewer)} · ${escapeText(review.date)} · ${escapeText(review.detail)}</span>
+            </div>
+            <span class="status-pill ${review.result === "通过" ? "good" : review.result === "不通过" ? "bad" : "warn"}">${escapeText(review.result)}</span>
+          </div>
+        </article>
+      `).join("");
+      $("riskReviewList").innerHTML = riskItems + reviewItems || `<div class="empty">暂无风险和审核记录。</div>`;
+      bindRiskButtons(project);
+    }
+
+    function bindRiskButtons(project) {
+      document.querySelectorAll("[data-close-risk]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const risk = project.risks.find((item) => item.id === btn.dataset.closeRisk);
+          risk.status = risk.status === "已关闭" ? "未关闭" : "已关闭";
+          render();
+        });
+      });
+      document.querySelectorAll("[data-delete-risk]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          project.risks = project.risks.filter((risk) => risk.id !== btn.dataset.deleteRisk);
+          render();
+        });
+      });
+    }
+
+    function persistProjectForm() {
+      const project = activeProject();
+      project.name = $("nameInput").value.trim() || "未命名项目";
+      project.stage = $("stageInput").value;
+      project.owner = $("ownerInput").value;
+      project.workspacePath = $("workspacePathInput").value.trim();
+      project.audience = $("audienceInput").value.trim();
+      project.goal = $("goalInput").value.trim();
+      project.success = $("successInput").value.trim();
+      render();
+      toast("项目信息已保存");
+    }
+
+    function addProject() {
+      const name = prompt("新项目叫什么？", "新的软件项目");
+      if (!name) return;
+      const id = uid();
+      state.projects.unshift({
+        id,
+        name: name.trim(),
+        stage: "立项",
+        owner: "副经理",
+        workspacePath: "",
+        audience: "",
+        goal: "",
+        success: "",
+        tasks: [],
+        risks: [],
+        reviews: []
+      });
+      activeProjectId = id;
+      render();
+      toast("新项目已创建");
+    }
+
+    function addTask(defaultRole) {
+      const project = activeProject();
+      const title = prompt("任务名称", "完成一个具体功能");
+      if (!title) return;
+      const role = defaultRole || prompt("指派角色", "开发 agent") || "开发 agent";
+      project.tasks.push({
+        id: uid(),
+        title: title.trim(),
+        role: role.trim(),
+        stage: project.stage,
+        status: "待办",
+        note: ""
+      });
+      render();
+    }
+
+    function addRisk() {
+      const project = activeProject();
+      const title = prompt("风险是什么？", "可能影响交付的问题");
+      if (!title) return;
+      const level = prompt("风险等级：严重 / 重要 / 一般 / 建议", "一般") || "一般";
+      const mitigation = prompt("处理方案", "记录后跟进处理") || "";
+      project.risks.push({
+        id: uid(),
+        title: title.trim(),
+        level: level.trim(),
+        status: "未关闭",
+        owner: "副经理",
+        mitigation: mitigation.trim()
+      });
+      render();
+    }
+
+    function addReview() {
+      const project = activeProject();
+      const result = prompt("审核结论：通过 / 待整改 / 不通过", "待整改");
+      if (!result) return;
+      const detail = prompt("审核意见", "说明发现的问题或通过理由") || "";
+      project.reviews.push({
+        id: uid(),
+        title: "审核记录",
+        reviewer: "审核 agent",
+        result: result.trim(),
+        detail: detail.trim(),
+        date: today()
+      });
+      render();
+    }
+
+    function deleteProject() {
+      if (state.projects.length <= 1) {
+        toast("至少保留一个项目");
+        return;
+      }
+      const project = activeProject();
+      if (!confirm(`确认删除「${project.name}」？`)) return;
+      state.projects = state.projects.filter((item) => item.id !== project.id);
+      activeProjectId = state.projects[0].id;
+      render();
+    }
+
+    function exportData() {
+      saveState();
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json;charset=utf-8" });
+      downloadBlob(blob, `AI软件公司工作台数据-${Date.now()}.json`);
+      toast("数据已导出");
+    }
+
+    function importData(file) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!parsed.projects || !Array.isArray(parsed.projects) || parsed.projects.length === 0) throw new Error("bad file");
+          state = normalizeState(parsed);
+          activeProjectId = state.activeProjectId;
+          render();
+          toast("数据已导入");
+        } catch {
+          toast("导入失败：请选择工作台导出的 JSON 文件");
+        }
+      };
+      reader.readAsText(file, "utf-8");
+    }
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function renderReport(type) {
+      currentReportType = type;
+      const project = activeProject();
+      const delivery = deliveryCheck(project);
+      const taskLines = project.tasks.map((task, index) => `${index + 1}. [${task.status}] ${task.title} - ${task.role} / ${task.stage}`).join("\n") || "暂无任务";
+      const riskLines = project.risks.map((risk, index) => `${index + 1}. [${risk.level}/${risk.status}] ${risk.title}；处理：${risk.mitigation}`).join("\n") || "暂无风险";
+      const reviewLines = project.reviews.map((review, index) => `${index + 1}. [${review.result}] ${review.reviewer} ${review.date}：${review.detail}`).join("\n") || "暂无审核";
+      const reportMap = {
+        charter: ["项目立项单", `软件名称：${project.name}`, `代码工作目录：${project.workspacePath || "未填写"}`, `目标用户：${project.audience || "未填写"}`, `项目目标：${project.goal || "未填写"}`, `成功标准：${project.success || "未填写"}`, `当前负责人：${project.owner}`, `当前阶段：${project.stage}`],
+        requirements: ["需求清单", `软件名称：${project.name}`, "功能与任务：", taskLines, "", "验收标准：", project.success || "未填写"],
+        tests: ["测试清单", `软件名称：${project.name}`, "需要验证的任务：", taskLines, "", "必须检查：本地打开、本地保存、导出导入、任务包生成、Codex 执行、报告生成、审核结论。"],
+        review: ["审核报告", `软件名称：${project.name}`, "风险记录：", riskLines, "", "审核记录：", reviewLines, "", `审核结论：${delivery.label}。${delivery.reason}`],
+        delivery: ["交付报告", `软件名称：${project.name}`, `日期：${today()}`, `当前阶段：${project.stage}`, `负责人：${project.owner}`, "", "完成情况：", taskLines, "", "风险情况：", riskLines, "", "审核情况：", reviewLines, "", `是否建议交付：${delivery.label}`, `原因：${delivery.reason}`, `下一步：${delivery.next}`]
+      };
+      lastReportName = reportMap[type][0];
+      $("reportOutput").value = reportMap[type].join("\n");
+    }
+
+    function buildAgentPackage() {
+      persistProjectFormWithoutToast();
+      const project = activeProject();
+      return {
+        packageVersion: "1.1",
+        createdAt: new Date().toISOString(),
+        runner: "运行真实Agent.bat",
+        project: {
+          id: project.id,
+          name: project.name,
+          stage: project.stage,
+          owner: project.owner,
+          workspacePath: project.workspacePath,
+          audience: project.audience,
+          goal: project.goal,
+          success: project.success,
+          tasks: project.tasks,
+          risks: project.risks,
+          reviews: project.reviews
+        },
+        agents: [
+          {
+            role: "产品 agent",
+            mode: "plan-only",
+            prompt: "你是产品 agent。根据任务包，输出清晰的需求说明、用户故事、范围边界和验收标准。不要写代码。"
+          },
+          {
+            role: "架构 agent",
+            mode: "design-only",
+            prompt: "你是架构 agent。根据产品 agent 的产物和任务包，输出技术方案、数据结构、模块边界和实现顺序。不要写代码。"
+          },
+          {
+            role: "开发 agent",
+            mode: "can-edit",
+            prompt: "你是开发 agent。根据任务包、产品说明和架构方案，在代码工作目录内实现功能。只改必要文件，完成后说明改了什么、如何运行。"
+          },
+          {
+            role: "测试 agent",
+            mode: "verify",
+            prompt: "你是测试 agent。运行可用测试或手工检查，验证功能、异常、保存、导入导出和报告生成。输出测试报告和失败项。"
+          },
+          {
+            role: "审核 agent",
+            mode: "review-only",
+            prompt: "你是独立审核 agent。不要替开发者粉饰结果。按严重、重要、一般列出问题，判断是否允许交付。"
+          }
+        ],
+        gates: [
+          "最新审核结论必须为通过",
+          "不能存在未关闭的严重或重要风险",
+          "所有任务必须完成",
+          "交付前必须生成交付报告"
+        ]
+      };
+    }
+
+    function persistProjectFormWithoutToast() {
+      const project = activeProject();
+      project.name = $("nameInput").value.trim() || "未命名项目";
+      project.stage = $("stageInput").value;
+      project.owner = $("ownerInput").value;
+      project.workspacePath = $("workspacePathInput").value.trim();
+      project.audience = $("audienceInput").value.trim();
+      project.goal = $("goalInput").value.trim();
+      project.success = $("successInput").value.trim();
+      saveState();
+    }
+
+    function exportAgentPackage() {
+      const pkg = buildAgentPackage();
+      const blob = new Blob([JSON.stringify(pkg, null, 2)], { type: "application/json;charset=utf-8" });
+      downloadBlob(blob, `codex-agent-task-${Date.now()}.json`);
+      toast("任务包已生成。请把 codex-agent-task*.json 放进本工作台的 agent-packages 文件夹。");
+    }
+
+    async function copyRunnerCommand() {
+      const command = `cd /d "${currentWorkbenchFolder()}" && 运行真实Agent.bat`;
+      try {
+        await navigator.clipboard.writeText(command);
+        toast("执行命令已复制");
+      } catch {
+        $("reportOutput").value = command;
+        toast("浏览器不允许复制，命令已放到报告框");
+      }
+    }
+
+    function currentWorkbenchFolder() {
+      if (location.protocol !== "file:") return ".";
+      let path = decodeURIComponent(location.pathname);
+      if (/^\/[A-Za-z]:/.test(path)) path = path.slice(1);
+      path = path.replace(/\//g, "\\");
+      return path.replace(/\\index\.html$/i, "");
+    }
+
+    function saveReport() {
+      const project = activeProject();
+      const blob = new Blob([$("reportOutput").value], { type: "text/plain;charset=utf-8" });
+      downloadBlob(blob, `${project.name}-${lastReportName}.txt`);
+    }
+
+    function toast(message) {
+      $("toast").textContent = message;
+      $("toast").classList.remove("hidden");
+      clearTimeout(toast.timer);
+      toast.timer = setTimeout(() => $("toast").classList.add("hidden"), 2400);
+    }
+
+    $("newProjectBtn").addEventListener("click", addProject);
+    $("saveProjectBtn").addEventListener("click", persistProjectForm);
+    $("deleteProjectBtn").addEventListener("click", deleteProject);
+    $("addTaskBtn").addEventListener("click", addTask);
+    $("addRiskBtn").addEventListener("click", addRisk);
+    $("addReviewBtn").addEventListener("click", addReview);
+    $("exportBtn").addEventListener("click", exportData);
+    $("agentPackageBtn").addEventListener("click", exportAgentPackage);
+    $("copyCommandBtn").addEventListener("click", copyRunnerCommand);
+    $("importBtn").addEventListener("click", () => $("importFile").click());
+    $("importFile").addEventListener("change", (event) => {
+      const file = event.target.files[0];
+      if (file) importData(file);
+      event.target.value = "";
+    });
+    $("downloadReportBtn").addEventListener("click", saveReport);
+    document.querySelectorAll("[data-report]").forEach((button) => {
+      button.addEventListener("click", () => renderReport(button.dataset.report));
+    });
+    ["nameInput", "stageInput", "ownerInput", "workspacePathInput", "audienceInput", "goalInput", "successInput"].forEach((id) => {
+      $(id).addEventListener("change", persistProjectForm);
+    });
+
+    render();
+  </script>
+</body>
+</html>

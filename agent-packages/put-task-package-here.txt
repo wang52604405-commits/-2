@@ -1,0 +1,4 @@
+After clicking the task package button in index.html, your browser usually downloads a codex-agent-task-*.json file.
+
+You can leave it in Downloads, or put it in this folder.
+Then double-click the file named 运行真实Agent.bat.
